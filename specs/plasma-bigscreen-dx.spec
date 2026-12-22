@@ -43,6 +43,7 @@ BuildRequires:  libplasma-devel
 BuildRequires:  plasma-activities-devel
 BuildRequires:  plasma-activities-stats-devel
 BuildRequires:  kf6-kdnssd-devel
+BuildRequires:  kf6-kitemmodels-devel
 BuildRequires:  qt6-qtmultimedia-devel
 BuildRequires:  qt6-qtwebengine-devel
 BuildRequires:  qt6-qtwayland-devel
