@@ -1,0 +1,34 @@
+Source: bigscreen-software-center
+Section: utils
+Priority: optional
+Maintainer: nasmcdermott <packages@nasmcdermott.invalid>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake,
+ extra-cmake-modules (>= 6.14),
+ g++,
+ pkgconf,
+ qt6-base-dev,
+ qt6-declarative-dev,
+ libkf6newstuff-dev (>= 6.9),
+ libflatpak-dev,
+ libfwupd-dev (>= 2.0),
+ libsnapd-qt-dev,
+ libappstreamqt-dev (>= 1.1),
+ libpackagekitqt6-dev (>= 1.1)
+Standards-Version: 4.7.0
+Homepage: https://github.com/nasmcdermott/bigscreen-software-center
+Rules-Requires-Root: no
+
+Package: bigscreen-software-center
+Architecture: amd64
+Depends: ${misc:Depends}, ${shlibs:Depends},
+ packagekit,
+ flatpak
+Recommends: fwupd
+Suggests: snapd
+Description: TV / remote-first software center for KDE Plasma Bigscreen
+ Native packages through PackageKit, Flatpak through libflatpak, Snap
+ through snapd-qt, firmware updates through fwupd, and community content
+ through KNewStuff. Every screen is operable with a remote's arrow keys,
+ d-pad, Return, and Back alone.

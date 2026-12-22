@@ -1,0 +1,15 @@
+#!/usr/bin/make -f
+export DEB_BUILD_OPTIONS = nocheck
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	dh_auto_configure -- \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DBUILD_TESTING=OFF
+
+override_dh_auto_install:
+	dh_auto_install
+	install -Dpm 644 ../../metainfo/io.github.nasmcdermott.BigscreenSoftwareCenter.metainfo.xml \
+		debian/bigscreen-software-center/usr/share/metainfo/io.github.nasmcdermott.BigscreenSoftwareCenter.metainfo.xml

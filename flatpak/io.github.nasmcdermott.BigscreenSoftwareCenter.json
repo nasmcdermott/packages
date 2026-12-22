@@ -1,0 +1,49 @@
+{
+    "id": "io.github.nasmcdermott.BigscreenSoftwareCenter",
+    "runtime": "org.kde.Platform",
+    "runtime-version": "6.9",
+    "sdk": "org.kde.Sdk",
+    "command": "softwarecenter",
+    "finish-args": [
+        "--device=dri",
+        "--share=ipc",
+        "--share=network",
+        "--socket=wayland",
+        "--socket=fallback-x11",
+        "--talk-name=org.freedesktop.Flatpak",
+        "--talk-name=org.freedesktop.PackageKit",
+        "--system-talk-name=org.freedesktop.fwupd",
+        "--filesystem=xdg-data/flatpak"
+    ],
+    "cleanup": ["/include", "/lib/pkgconfig", "/share/pkgconfig", "*.a"],
+    "modules": [
+        {
+            "name": "snapd-qt",
+            "buildsystem": "cmake-ninja",
+            "config-opts": ["-DBUILD_TESTS=OFF"],
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://github.com/snapcore/snapd-qt.git",
+                    "tag": "1.65",
+                    "commit": "PLACEHOLDER-PIN-COMMIT"
+                }
+            ]
+        },
+        {
+            "name": "bigscreen-software-center",
+            "buildsystem": "cmake-ninja",
+            "config-opts": ["-DBUILD_TESTING=OFF"],
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://github.com/nasmcdermott/bigscreen-software-center.git",
+                    "tag": "v0.1.0"
+                }
+            ],
+            "post-install": [
+                "install -Dpm 644 ../../../../../metainfo/io.github.nasmcdermott.BigscreenSoftwareCenter.metainfo.xml /app/share/metainfo/io.github.nasmcdermott.BigscreenSoftwareCenter.metainfo.xml"
+            ]
+        }
+    ]
+}

@@ -1,0 +1,163 @@
+name: Release packages
+# Builds packages, aggregates Nuvio release artifacts, assembles and signs
+# the RPM + APT + Flatpak repos, and deploys the site to GitHub Pages.
+#
+# One-time setup (see README.md):
+#   * GitHub secrets GPG_PRIVATE_KEY (armored) and GPG_PASSPHRASE
+#   * GitHub Pages enabled on this repo (branch deploy from gh-pages dir)
+
+on:
+  workflow_dispatch:
+    inputs:
+      nuvio_tag:
+        description: Nuvio release tag to aggregate (e.g. v1.53.0); empty = skip Nuvio
+        type: string
+      enable_dx:
+        description: Also build plasma-bigscreen-dx (experimental)
+        type: boolean
+        default: false
+  push:
+    tags: ['swc-v*']   # software-center releases; Nuvio is pulled by tag input
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-release
+  cancel-in-progress: false
+
+env:
+  STAGE: stage
+
+jobs:
+  # ------------------------------------------------------------ Nuvio (aggregate)
+  fetch-nuvio:
+    if: github.event_name == 'workflow_dispatch' && inputs.nuvio_tag != ''
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify Nuvio artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          scripts/fetch-nuvio.sh --tag '${{ inputs.nuvio_tag }}' --stage "$STAGE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuvio-artifacts
+          path: |
+            stage/rpm/*.rpm
+            stage/deb/*.deb
+            stage/flatpak/*.flatpak
+
+  # --------------------------------- bigscreen-software-center RPM (fedora:45)
+  build-swc-rpm:
+    runs-on: ubuntu-24.04
+    container: fedora:45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          dnf install -y rpm-build git && dnf clean all
+      - name: Build RPM
+        run: |
+          set -euo pipefail
+          GIT_TAG="${GITHUB_REF#refs/tags/}"
+          VERSION="${GIT_TAG#swc-v}"
+          cd "$RUNNER_TEMP"
+          git clone --depth 1 --branch "$GIT_TAG" \
+            https://github.com/nasmcdermott/bigscreen-software-center.git src
+          # %autosetup consumes a Source0 tarball; produce it from the clone.
+          ( cd src && git archive --prefix="bigscreen-software-center-${VERSION}/" HEAD \
+              -o "$RUNNER_TEMP/bigscreen-software-center-${VERSION}.tar.gz" )
+          rpmbuild -bb \
+            --define "_topdir $RUNNER_TEMP/rpmbuild" \
+            --define "_sourcedir $RUNNER_TEMP" \
+            --define "version $VERSION" \
+            "$GITHUB_WORKSPACE/specs/bigscreen-software-center.spec"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swc-rpm
+          path: ${{ runner.temp }}/rpmbuild/RPMS/x86_64/*.rpm
+
+  # ------------------------------- bigscreen-software-center deb (debian trixie)
+  build-swc-deb:
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          apt-get update && apt-get install -y git build-essential devscripts equivs
+      - name: Build deb
+        run: |
+          set -euo pipefail
+          GIT_TAG="${GITHUB_REF#refs/tags/}"
+          cd "$RUNNER_TEMP"
+          git clone --depth 1 --branch "$GIT_TAG" \
+            https://github.com/nasmcdermott/bigscreen-software-center.git src
+          cd src
+          cp -r "$GITHUB_WORKSPACE/debian/bigscreen-software-center" debian
+          # Install declared build-deps automatically, then build.
+          mk-build-deps -i -t 'apt-get -y --no-install-recommends'
+          dpkg-buildpackage -us -uc -b
+          mkdir -p out && mv ../*.deb out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swc-deb
+          path: ${{ runner.temp }}/src/out/*.deb
+
+  # ------------------------------------------------------------------ Publish
+  publish:
+    needs: [fetch-nuvio, build-swc-rpm, build-swc-deb]
+    if: >-
+      always() && !failure() && !cancelled() &&
+      (needs.fetch-nuvio.result == 'success' || needs.fetch-nuvio.result == 'skipped') &&
+      needs.build-swc-rpm.result == 'success' && needs.build-swc-deb.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: download
+      - name: Install repo tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y createrepo-c apt-utils flatpak gnupg jq
+      - name: Stage artifacts
+        run: |
+          set -euo pipefail
+          mkdir -p "$STAGE"/rpm "$STAGE"/deb "$STAGE"/flatpak
+          find download -name '*.rpm'    -exec cp {} "$STAGE/rpm/"     \; || true
+          find download -name '*.deb'    -exec cp {} "$STAGE/deb/"     \; || true
+          find download -name '*.flatpak' -exec cp {} "$STAGE/flatpak/" \; || true
+          cp repo.json "$STAGE/"
+          echo "Staged: $(ls "$STAGE"/rpm "$STAGE"/deb "$STAGE"/flatpak | wc -l) files"
+      - name: Import signing key
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 -p "$GNUPGHOME"
+          echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+          KEYID=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec/{print $5; exit}')
+          echo "GPG_KEY_ID=$KEYID" >> "$GITHUB_ENV"
+          echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
+      - name: Assemble and sign site
+        run: |
+          set -euo pipefail
+          scripts/publish.sh --stage "$STAGE" --pages site --gpg-key "$GPG_KEY_ID" --gpg-homedir "$GNUPGHOME"
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4

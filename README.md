@@ -1,0 +1,87 @@
+# nasmcdermott/packages
+
+Signed Fedora (RPM), Debian (APT) and Flatpak repositories for
+[nasmcdermott's](https://github.com/nasmcdermott) apps, hosted on GitHub
+Pages. One place for users of the Bigscreen TV image to add and get
+everything.
+
+| App | RPM | deb | Flatpak | Source |
+|---|---|---|---|---|
+| Nuvio Desktop (HTPC) | aggregated | aggregated | aggregated | release artifacts of `NuvioHTPC-Linux` (already built + gate-verified there) |
+| bigscreen-software-center | built here | built here | built here | `bigscreen-software-center` tag |
+| plasma-bigscreen-dx | planned (skeleton spec) | not planned | no (it *is* the desktop session) | `plasma-bigscreen-dx` tag |
+
+## Layout
+
+```
+specs/        RPM spec files
+debian/       debian/ trees for the APT build
+flatpak/      Flatpak manifests
+metainfo/     AppStream metainfo installed by the packages
+scripts/      fetch-nuvio.sh, publish.sh
+.github/      release workflow (build → publish → Pages deploy)
+repo.json     site-wide URLs/names (single source of truth)
+```
+
+## What users run
+
+```bash
+# Fedora 45
+dnf5 config-manager addrepo --from-repofile=https://nasmcdermott.github.io/packages/rpm/nasmcdermott.repo
+
+# Debian/Ubuntu
+echo "deb [signed-by=/usr/share/keyrings/nasmcdermott.gpg] https://nasmcdermott.github.io/packages/apt stable main" \
+  | sudo tee /etc/apt/sources.list.d/nasmcdermott.list
+# (fetch the key: curl -fsSL <key URL> | gpg --dearmor -o /usr/share/keyrings/nasmcdermott.gpg)
+
+# Flatpak
+flatpak remote-add --if-not-exists nasmcdermott https://nasmcdermott.github.io/packages/flatpak/nasmcdermott.flatpakrepo
+```
+
+Because the bigscreen software center reads PackageKit repos and Flatpak
+remotes, everything published here surfaces in its Sources screen
+automatically once added on the TV.
+
+## One-time setup
+
+1. Create the repo signing key locally (no passphrase in CI is fine if the
+   private key itself is a secret — preferred):
+
+   ```bash
+   gpg --quick-generate-key "nasmcdermott packages <packages@nasmcdermott.invalid>" rsa3072 sign never
+   gpg --list-secret-keys                      # note the KEYID
+   gpg --armor --export-secret-keys KEYID      # paste into GitHub secret GPG_PRIVATE_KEY
+   gpg --armor --export KEYID > packages.gpg   # keep a backup
+   ```
+
+2. GitHub repo settings → Secrets: add `GPG_PRIVATE_KEY` (armored private
+   key). Pages: enabled, deployed by the workflow (`deploy-pages`).
+
+3. Push to GitHub as `nasmcdermott/packages`, enable Pages.
+
+## Release flow
+
+- **Nuvio**: tag a release in `NuvioHTPC-Linux` as usual, then run this
+  repo's *Release packages* workflow with `nuvio_tag: vX.Y.Z`. The fetch job
+  downloads the rpm/deb/flatpak artifacts and verifies `SHA256SUMS` before
+  anything is staged — nothing is rebuilt or re-signed here except the repo
+  metadata.
+- **software center**: push tag `swc-vX.Y.Z` on `bigscreen-software-center`
+  (or run the workflow manually). The RPM job builds in a `fedora:45`
+  container; the deb job in `debian:trixie` with `mk-build-deps`.
+- The publish job assembles `site/` — RPM repodata, signed `InRelease`, the
+  OSTree flatpak repo — signs everything with the repo key, and deploys to
+  Pages.
+
+## Status / TODO
+
+- [ ] dx spec is a skeleton; CI job exists behind `enable_dx` but the
+      BuildRequires list is unfinished — drive it from the first mock build.
+- [ ] Flatpak manifest for the software center: pin snapd-qt commit, and the
+      metainfo path in `post-install` needs verifying against the flatpak
+      build layout.
+- [ ] Nuvio's own flatpak site (`iamSlokker/NuvioDesktop-Linux`) keeps
+      publishing independently; once this repo is live, retire that remote
+      and tell users to switch to `nasmcdermott`.
+- [ ] RPM: add `appstream-builder` metadata for native packages so the
+      software center shows icons/descriptions for RPM installs too.

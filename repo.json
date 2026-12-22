@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "site_url": "https://nasmcdermott.github.io/packages",
+  "owner": "nasmcdermott",
+  "repo": "packages",
+  "rpm": {
+    "dir": "rpm",
+    "dist": "fedora/45",
+    "repo_file": "nasmcdermott.repo",
+    "key_file": "KEY.gpg"
+  },
+  "apt": {
+    "dir": "apt",
+    "suite": "stable",
+    "component": "main",
+    "origin": "nasmcdermott",
+    "codename": "nasmcdermott",
+    "architectures": ["amd64"]
+  },
+  "flatpak": {
+    "dir": "flatpak",
+    "repo_dir": "flatpak/repo",
+    "remote_name": "nasmcdermott",
+    "title": "Nasmcdermott packages",
+    "repo_file": "nasmcdermott.flatpakrepo",
+    "key_file": "nasmcdermott.gpg"
+  },
+  "nuvio": {
+    "github_repo": "nasmcdermott/NuvioHTPC-Linux"
+  }
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Installed by the bigscreen-software-center package; lives in the
+     packages repo so the software center source tree stays untouched. -->
+<component type="desktop-application">
+  <id>io.github.nasmcdermott.BigscreenSoftwareCenter</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>Bigscreen Software Center</name>
+  <summary>TV / remote-first software center for Plasma Bigscreen</summary>
+  <description>
+    <p>A software center for Linux running KDE Plasma Bigscreen, designed for
+    a TV remote. Native packages go through PackageKit, Flatpaks through
+    libflatpak, snaps through snapd, firmware through fwupd, and community
+    content through KNewStuff. Every screen is operable with arrow keys /
+    d-pad, Return, and Back alone.</p>
+  </description>
+  <launchable type="desktop-id">org.kde.plasma.bigscreen.softwarecenter.desktop</launchable>
+  <url type="homepage">https://github.com/nasmcdermott/bigscreen-software-center</url>
+  <developer_name>nasmcdermott</developer_name>
+  <categories>
+    <category>System</category>
+  </categories>
+  <provides>
+    <binary>softwarecenter</binary>
+  </provides>
+  <releases>
+    <release version="0.1.0" date="2026-12-20"/>
+  </releases>
+</component>
