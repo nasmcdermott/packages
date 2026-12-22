@@ -99,6 +99,11 @@ maintainer's own Fedora-based TV image.
 %{_metainfodir}/org.kde.plasma.bigscreen.metainfo.xml
 %{_datadir}/sounds/plasma-bigscreen/
 %{_datadir}/locale/*/LC_MESSAGES/kcm_mediacenter_*.mo
+%{_datadir}/locale/*/LC_MESSAGES/plasma-bigscreen-*.mo
+%{_datadir}/locale/*/LC_MESSAGES/plasma_*org.kde.bigscreen*.mo
+%{_datadir}/locale/*/LC_MESSAGES/plasma_applet_org.kde.bigscreen*.mo
+%{_datadir}/locale/*/LC_MESSAGES/plasma_lookandfeel_org.kde.plasma.bigscreen*.mo
+%{_datadir}/locale/*/LC_MESSAGES/plasma_shell_org.kde.plasma.bigscreen*.mo
 
 %changelog
 * Sun Dec 20 2026 nasmcdermott <packages@nasmcdermott.invalid> - 0.1-1
