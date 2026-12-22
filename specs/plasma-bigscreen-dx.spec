@@ -88,6 +88,7 @@ maintainer's own Fedora-based TV image.
 %{_bindir}/plasma-bigscreen-uvcviewer
 %{_bindir}/plasma-bigscreen-webapp
 %{_libdir}/qt6/plugins/
+%{_libdir}/qt6/qml/org/kde/bigscreen/
 %{_libdir}/udev/rules.d/40-uinput.rules
 %{_datadir}/plasma/
 %{_datadir}/wayland-sessions/plasma-bigscreen-wayland.desktop
