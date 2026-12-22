@@ -4,7 +4,9 @@ name: Auto-update packages
 #   apps  — watch bigscreen-software-center / plasma-bigscreen-dx for new
 #           tags; bump the spec versions; trigger Copr builds.
 #   nuvio — watch NuvioHTPC-Linux releases; aggregate its rpm/deb/flatpak
-#           artifacts into the signed repos on the gh-pages branch.
+#           artifacts into the signed repos, deployed to GitHub Pages via
+#           the pages artifact API (gh-pages git branches cap at 100MB/file,
+#           and Nuvio artifacts are 150-450MB).
 
 on:
   schedule:
@@ -44,6 +46,13 @@ jobs:
 
   nuvio:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Install repo tooling
@@ -58,7 +67,7 @@ jobs:
         run: |
           set -euo pipefail
           LATEST=$(gh release view --repo nasmcdermott/NuvioHTPC-Linux --json tagName -q .tagName)
-          BUILT=$(curl -fsSL https://raw.githubusercontent.com/nasmcdermott/packages/gh-pages/nuvio-release.txt 2>/dev/null || echo "")
+          BUILT=$(cat nuvio-state.txt 2>/dev/null || echo "")
           echo "latest=$LATEST built=$BUILT"
           if [ "$LATEST" = "$BUILT" ] && [ "$FORCE" != "true" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -93,13 +102,21 @@ jobs:
           scripts/publish.sh --stage stage --pages site \
             --gpg-key "$GPG_KEY_ID" --gpg-homedir "$GNUPGHOME"
           echo "${{ steps.check.outputs.tag }}" > site/nuvio-release.txt
-      - name: Deploy to gh-pages
+      - name: Upload Pages artifact
+        if: steps.check.outputs.skip == 'false'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deploy
+        if: steps.check.outputs.skip == 'false'
+        uses: actions/deploy-pages@v4
+      - name: Record published tag
         if: steps.check.outputs.skip == 'false'
         run: |
           set -euo pipefail
-          cd site
-          git init -b gh-pages
-          git add -A
+          echo "${{ steps.check.outputs.tag }}" > nuvio-state.txt
+          git add nuvio-state.txt
           git -c user.name=nasmcdermott -c user.email=nasmcdermott@users.noreply.github.com \
-            commit -qm "publish: Nuvio ${{ steps.check.outputs.tag }}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/nasmcdermott/packages.git" gh-pages
+            commit -qm "auto: Nuvio ${{ steps.check.outputs.tag }} published"
+          git push origin HEAD:master
