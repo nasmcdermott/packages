@@ -120,12 +120,11 @@ if [[ ${#bundles[@]} -gt 0 || -d "$PAGES/$fp_repo_dir" ]]; then
     note "Publishing Flatpak repo"
     command -v flatpak >/dev/null || die "flatpak is required for the Flatpak repo"
     mkdir -p "$PAGES/$fp_repo_dir" "$PAGES/$fp_dir"
-    init=()
-    [[ -f "$PAGES/$fp_repo_dir/config" ]] || init=(--init)
+    # build-import-bundle needs an existing OSTree repo; create one on first run.
+    [[ -f "$PAGES/$fp_repo_dir/config" ]] || ostree init --repo="$PAGES/$fp_repo_dir" --mode=archive-z2
     for bundle in "${bundles[@]}"; do
         note "  import $(basename "$bundle")"
-        flatpak build-import-bundle "${init[@]}" "$PAGES/$fp_repo_dir" "$bundle"
-        init=()
+        flatpak build-import-bundle "$PAGES/$fp_repo_dir" "$bundle"
     done
     flatpak build-update-repo --gpg-sign="$KEY" --prune --title="$fp_title" "$PAGES/$fp_repo_dir"
     gpg --yes --armor --export "$KEY" > "$PAGES/$fp_dir/$fp_key_file"
