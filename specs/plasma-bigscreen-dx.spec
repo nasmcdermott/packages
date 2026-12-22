@@ -87,6 +87,7 @@ maintainer's own Fedora-based TV image.
 %{_bindir}/plasma-bigscreen-swap-session
 %{_bindir}/plasma-bigscreen-uvcviewer
 %{_bindir}/plasma-bigscreen-webapp
+%{_bindir}/plasma-bigscreen-linkredirector
 %{_libdir}/qt6/plugins/
 %{_libdir}/qt6/qml/org/kde/bigscreen/
 %{_libdir}/udev/rules.d/40-uinput.rules
@@ -100,7 +101,6 @@ maintainer's own Fedora-based TV image.
 %{_datadir}/sounds/plasma-bigscreen/
 %{_datadir}/locale/*/LC_MESSAGES/kcm_mediacenter_*.mo
 %{_datadir}/locale/*/LC_MESSAGES/plasma-bigscreen-*.mo
-%{_datadir}/locale/*/LC_MESSAGES/plasma_*org.kde.bigscreen*.mo
 %{_datadir}/locale/*/LC_MESSAGES/plasma_applet_org.kde.bigscreen*.mo
 %{_datadir}/locale/*/LC_MESSAGES/plasma_lookandfeel_org.kde.plasma.bigscreen*.mo
 %{_datadir}/locale/*/LC_MESSAGES/plasma_shell_org.kde.plasma.bigscreen*.mo
