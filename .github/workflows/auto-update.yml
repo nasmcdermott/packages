@@ -1,0 +1,105 @@
+name: Auto-update packages
+
+# Two jobs:
+#   apps  — watch bigscreen-software-center / plasma-bigscreen-dx for new
+#           tags; bump the spec versions; trigger Copr builds.
+#   nuvio — watch NuvioHTPC-Linux releases; aggregate its rpm/deb/flatpak
+#           artifacts into the signed repos on the gh-pages branch.
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      force_nuvio:
+        description: Republish Nuvio even if the tag is unchanged
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: packages-auto-update
+  cancel-in-progress: false
+
+jobs:
+  apps:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install copr
+      - name: Bump specs + trigger Copr builds on new tags
+        env:
+          COPR_CONFIG_FILE: copr-config.tmp
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "${{ secrets.COPR_CONFIG }}" > "$COPR_CONFIG_FILE"
+          python3 scripts/copr_release_monitor.py
+
+  nuvio:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install repo tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y createrepo-c apt-utils flatpak gnupg jq
+      - name: Check for a new Nuvio release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force_nuvio }}
+        run: |
+          set -euo pipefail
+          LATEST=$(gh release view --repo nasmcdermott/NuvioHTPC-Linux --json tagName -q .tagName)
+          BUILT=$(curl -fsSL https://raw.githubusercontent.com/nasmcdermott/packages/gh-pages/nuvio-release.txt 2>/dev/null || echo "")
+          echo "latest=$LATEST built=$BUILT"
+          if [ "$LATEST" = "$BUILT" ] && [ "$FORCE" != "true" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "tag=$LATEST" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Fetch Nuvio artifacts
+        if: steps.check.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          scripts/fetch-nuvio.sh --tag '${{ steps.check.outputs.tag }}' --stage stage
+          cp repo.json stage/
+      - name: Import signing key
+        if: steps.check.outputs.skip == 'false'
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 -p "$GNUPGHOME"
+          echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+          KEYID=$(gpg --homedir "$GNUPGHOME" --list-secret-keys --with-colons | awk -F: '/^sec/{print $5; exit}')
+          echo "GPG_KEY_ID=$KEYID" >> "$GITHUB_ENV"
+          echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
+      - name: Assemble and sign site
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          set -euo pipefail
+          scripts/publish.sh --stage stage --pages site \
+            --gpg-key "$GPG_KEY_ID" --gpg-homedir "$GNUPGHOME"
+          echo "${{ steps.check.outputs.tag }}" > site/nuvio-release.txt
+      - name: Deploy to gh-pages
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          set -euo pipefail
+          cd site
+          git init -b gh-pages
+          git add -A
+          git -c user.name=nasmcdermott -c user.email=nasmcdermott@users.noreply.github.com \
+            commit -qm "publish: Nuvio ${{ steps.check.outputs.tag }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/nasmcdermott/packages.git" gh-pages
