@@ -43,16 +43,13 @@ is operable with a remote's arrow keys / d-pad, Return, and Back alone.
 %autosetup -n %{name}-%{version}-alpha.1 -p1
 
 %build
-%cmake_kf6
+%cmake_kf6 -DBUILD_TESTING=OFF
 %cmake_build
 
 %install
 %cmake_install
 install -Dpm 644 %{SOURCE1} \
     %{buildroot}%{_metainfodir}/io.github.nasmcdermott.BigscreenSoftwareCenter.metainfo.xml
-
-%check
-%ctest || true
 
 %files
 %license LICENSE

@@ -38,6 +38,7 @@ BuildRequires:  kf6-kwindowsystem-devel
 BuildRequires:  kf6-ksvg-devel
 BuildRequires:  kf6-kdbusaddons-devel
 BuildRequires:  kf6-kiconthemes-devel
+BuildRequires:  libkscreen-devel
 # TODO(dx): further BuildRequires may surface after configure passes
 # (SDL3 for inputhandler, libcec, plasma libs). Drive from next build.
 
