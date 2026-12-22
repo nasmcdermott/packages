@@ -25,19 +25,19 @@ BuildRequires:  kf6-rpm-macros
 BuildRequires:  qt6-qtbase-devel
 BuildRequires:  qt6-qtdeclarative-devel
 BuildRequires:  plasma-workspace-devel
-BuildRequires:  kf6-bluez-qt
-BuildRequires:  kf6-kconfig
-BuildRequires:  kf6-kcolorscheme
-BuildRequires:  kf6-ki18n
-BuildRequires:  kf6-kirigami
-BuildRequires:  kf6-kcmutils
-BuildRequires:  kf6-kglobalaccel
-BuildRequires:  kf6-knotifications
-BuildRequires:  kf6-kio
-BuildRequires:  kf6-kwindowsystem
-BuildRequires:  kf6-ksvg
-BuildRequires:  kf6-kdbusaddons
-BuildRequires:  kf6-kiconthemes
+BuildRequires:  kf6-bluez-qt-devel
+BuildRequires:  kf6-kconfig-devel
+BuildRequires:  kf6-kcolorscheme-devel
+BuildRequires:  kf6-ki18n-devel
+BuildRequires:  kf6-kirigami-devel
+BuildRequires:  kf6-kcmutils-devel
+BuildRequires:  kf6-kglobalaccel-devel
+BuildRequires:  kf6-knotifications-devel
+BuildRequires:  kf6-kio-devel
+BuildRequires:  kf6-kwindowsystem-devel
+BuildRequires:  kf6-ksvg-devel
+BuildRequires:  kf6-kdbusaddons-devel
+BuildRequires:  kf6-kiconthemes-devel
 # TODO(dx): further BuildRequires may surface after configure passes
 # (SDL3 for inputhandler, libcec, plasma libs). Drive from next build.
 
