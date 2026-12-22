@@ -106,6 +106,8 @@ if compgen -G "$STAGE/deb/*.deb" >/dev/null; then
         } > "dists/$apt_suite/Release"
         gpg --yes --batch --clearsign -o "dists/$apt_suite/InRelease" "dists/$apt_suite/Release"
         gpg --yes --batch --armor --detach-sign -o "dists/$apt_suite/Release.gpg" "dists/$apt_suite/Release"
+        # Binary (dearmored) export — what signed-by=/usr/share/keyrings expects.
+        gpg --yes --batch --export "$KEY" > "$PAGES/apt/KEY.gpg"
     )
 else
     note "No debs staged; skipping APT repo"
