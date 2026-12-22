@@ -22,9 +22,9 @@ BuildRequires:  qt6-qtdeclarative-devel
 BuildRequires:  kf6-knewstuff-devel
 BuildRequires:  pkgconfig(flatpak)
 BuildRequires:  pkgconfig(fwupd)
-BuildRequires:  pkgconfig(appstreamqt)
+BuildRequires:  appstream-qt-devel
 BuildRequires:  pkgconfig(packagekitqt6)
-BuildRequires:  pkgconfig(snapd-qt6)
+BuildRequires:  snapd-qt-devel
 Requires:       packagekit
 Requires:       flatpak
 Recommends:     fwupd

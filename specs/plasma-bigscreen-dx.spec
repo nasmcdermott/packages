@@ -25,9 +25,21 @@ BuildRequires:  kf6-rpm-macros
 BuildRequires:  qt6-qtbase-devel
 BuildRequires:  qt6-qtdeclarative-devel
 BuildRequires:  plasma-workspace-devel
-# TODO(dx): the remaining BuildRequires mirror plasma-bigscreen upstream
-# (Kirigami, plasma-desktop components, SDL3 for inputhandler, libcec for
-# libcec remotes). Complete this list from the first mock build's failures.
+BuildRequires:  kf6-bluez-qt
+BuildRequires:  kf6-kconfig
+BuildRequires:  kf6-kcolorscheme
+BuildRequires:  kf6-ki18n
+BuildRequires:  kf6-kirigami
+BuildRequires:  kf6-kcmutils
+BuildRequires:  kf6-kglobalaccel
+BuildRequires:  kf6-knotifications
+BuildRequires:  kf6-kio
+BuildRequires:  kf6-kwindowsystem
+BuildRequires:  kf6-ksvg
+BuildRequires:  kf6-kdbusaddons
+BuildRequires:  kf6-kiconthemes
+# TODO(dx): further BuildRequires may surface after configure passes
+# (SDL3 for inputhandler, libcec, plasma libs). Drive from next build.
 
 Requires:       plasma-workspace
 Requires:       plasma-bigscreen-libs
@@ -63,5 +75,5 @@ maintainer's own Fedora-based TV image.
 %{_metainfodir}/
 
 %changelog
-* Sat Dec 20 2026 nasmcdermott <packages@nasmcdermott.invalid> - 0.1-1
+* Sun Dec 20 2026 nasmcdermott <packages@nasmcdermott.invalid> - 0.1-1
 - Skeleton packaging; not yet built by CI.
