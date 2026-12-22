@@ -11,7 +11,7 @@ License:        GPL-3.0-only
 URL:            https://github.com/nasmcdermott/bigscreen-software-center
 Source0:        %{url}/archive/refs/tags/v%{version}-alpha.1/%{name}-%{version}-alpha.1.tar.gz
 # Metainfo lives in the packages repo so the software center repo stays clean.
-Source1:        io.github.nasmcdermott.BigscreenSoftwareCenter.metainfo.xml
+Source1:        https://raw.githubusercontent.com/nasmcdermott/packages/master/metainfo/io.github.nasmcdermott.BigscreenSoftwareCenter.metainfo.xml
 
 BuildRequires:  gcc-c++
 BuildRequires:  cmake
@@ -62,5 +62,5 @@ install -Dpm 644 %{SOURCE1} \
 %{_metainfodir}/io.github.nasmcdermott.BigscreenSoftwareCenter.metainfo.xml
 
 %changelog
-* Sat Dec 20 2026 nasmcdermott <packages@nasmcdermott.invalid> - 0.1.0-1
+* Sun Dec 20 2026 nasmcdermott <packages@nasmcdermott.invalid> - 0.1.0-1
 - Initial packaging.
