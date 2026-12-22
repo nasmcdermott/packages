@@ -9,7 +9,7 @@ Release:        1%{?dist}
 Summary:        TV / remote-first software center for KDE Plasma Bigscreen
 License:        GPL-3.0-only
 URL:            https://github.com/nasmcdermott/bigscreen-software-center
-Source0:        %{url}/archive/refs/tags/v%{version}/bigscreen-software-center-%{version}.tar.gz
+Source0:        %{url}/archive/refs/tags/v%{version}-alpha.1/%{name}-%{version}-alpha.1.tar.gz
 # Metainfo lives in the packages repo so the software center repo stays clean.
 Source1:        io.github.nasmcdermott.BigscreenSoftwareCenter.metainfo.xml
 
@@ -39,7 +39,7 @@ updates through fwupd, and community content through KNewStuff. Every screen
 is operable with a remote's arrow keys / d-pad, Return, and Back alone.
 
 %prep
-%autosetup -p1
+%autosetup -n %{name}-%{version}-alpha.1 -p1
 
 %build
 %cmake_kf6
