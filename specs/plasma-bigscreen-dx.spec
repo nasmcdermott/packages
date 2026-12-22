@@ -102,6 +102,7 @@ maintainer's own Fedora-based TV image.
 %{_datadir}/locale/*/LC_MESSAGES/kcm_mediacenter_*.mo
 %{_datadir}/locale/*/LC_MESSAGES/plasma-bigscreen-*.mo
 %{_datadir}/locale/*/LC_MESSAGES/plasma_applet_org.kde.bigscreen*.mo
+%{_datadir}/locale/*/LC_MESSAGES/plasma_org.kde.bigscreen*.mo
 %{_datadir}/locale/*/LC_MESSAGES/plasma_lookandfeel_org.kde.plasma.bigscreen*.mo
 %{_datadir}/locale/*/LC_MESSAGES/plasma_shell_org.kde.plasma.bigscreen*.mo
 
