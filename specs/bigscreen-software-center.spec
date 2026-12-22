@@ -43,7 +43,9 @@ is operable with a remote's arrow keys / d-pad, Return, and Back alone.
 %autosetup -n %{name}-%{version}-alpha.1 -p1
 
 %build
-%cmake_kf6 -DBUILD_TESTING=OFF
+# tst_* targets link libflatpak without its transitive zstd dep (upstream
+# CMakeLists links tests unconditionally); supply it globally at link time.
+%cmake_kf6 -DCMAKE_EXE_LINKER_FLAGS='-lzstd'
 %cmake_build
 
 %install

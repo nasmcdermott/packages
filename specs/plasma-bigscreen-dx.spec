@@ -39,8 +39,21 @@ BuildRequires:  kf6-ksvg-devel
 BuildRequires:  kf6-kdbusaddons-devel
 BuildRequires:  kf6-kiconthemes-devel
 BuildRequires:  libkscreen-devel
-# TODO(dx): further BuildRequires may surface after configure passes
-# (SDL3 for inputhandler, libcec, plasma libs). Drive from next build.
+BuildRequires:  libplasma-devel
+BuildRequires:  plasma-activities-devel
+BuildRequires:  plasma-activities-stats-devel
+BuildRequires:  kf6-kdnssd-devel
+BuildRequires:  qt6-qtmultimedia-devel
+BuildRequires:  qt6-qtwebengine-devel
+BuildRequires:  qt6-qtwayland-devel
+BuildRequires:  qcoro-qt6-devel
+BuildRequires:  plasma-wayland-protocols-devel
+BuildRequires:  wayland-devel
+BuildRequires:  SDL3-devel
+BuildRequires:  kdeconnect-kde
+BuildRequires:  kf6-prison
+# libcec is optional (pkg_check_modules without REQUIRED); add libcec-devel
+# when CEC support is wanted in the RPM.
 
 Requires:       plasma-workspace
 Requires:       plasma-bigscreen-libs
