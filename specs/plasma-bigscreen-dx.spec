@@ -77,17 +77,27 @@ maintainer's own Fedora-based TV image.
 %cmake_install
 
 %files
-# TODO(dx): finalize after first successful build; this is a placeholder
-# tracking the standard Plasma install layout.
 %license LICENSES/
-%{_bindir}/
-%{_libdir}/qt6/qml/
+%doc README.md
+%{_bindir}/plasma-bigscreen-wayland
+%{_bindir}/plasma-bigscreen-common-env
+%{_bindir}/plasma-bigscreen-envmanager
+%{_bindir}/plasma-bigscreen-inputhandler
+%{_bindir}/plasma-bigscreen-settings
+%{_bindir}/plasma-bigscreen-swap-session
+%{_bindir}/plasma-bigscreen-uvcviewer
+%{_bindir}/plasma-bigscreen-webapp
+%{_libdir}/qt6/plugins/
+%{_libdir}/udev/rules.d/40-uinput.rules
 %{_datadir}/plasma/
-%{_datadir}/kpackage/
-%{_datadir}/kservices6/
-%{_libdir}/kde6/
-%{_datadir}/applications/
-%{_metainfodir}/
+%{_datadir}/wayland-sessions/plasma-bigscreen-wayland.desktop
+%{_datadir}/dbus-1/interfaces/org.kde.biglauncher.xml
+%{_datadir}/applications/kcm_mediacenter_*.desktop
+%{_datadir}/applications/org.kde.plasma.bigscreen.*.desktop
+%{_datadir}/applications/plasma-bigscreen-swap-session.desktop
+%{_metainfodir}/org.kde.plasma.bigscreen.metainfo.xml
+%{_datadir}/sounds/plasma-bigscreen/
+%{_datadir}/locale/*/LC_MESSAGES/kcm_mediacenter_*.mo
 
 %changelog
 * Sun Dec 20 2026 nasmcdermott <packages@nasmcdermott.invalid> - 0.1-1
