@@ -50,6 +50,10 @@ is operable with a remote's arrow keys / d-pad, Return, and Back alone.
 
 %install
 %cmake_install
+# The v0.1.0-alpha.1 tag has no install rules for the main binary (alpha-era
+# CMakeLists); install it and the metainfo explicitly. When a tag carries the
+# upstream install rules, drop the first line.
+install -Dpm 755 %{_vpath_builddir}/bin/softwarecenter %{buildroot}%{_bindir}/softwarecenter
 install -Dpm 644 %{SOURCE1} \
     %{buildroot}%{_metainfodir}/io.github.nasmcdermott.BigscreenSoftwareCenter.metainfo.xml
 
@@ -57,8 +61,9 @@ install -Dpm 644 %{SOURCE1} \
 %license LICENSE
 %doc README.md
 %{_bindir}/softwarecenter
+%{_libexecdir}/softwarecenter-priv
+%{_datadir}/polkit-1/actions/org.kde.bigscreen.softwarecenter.policy
 %{_datadir}/applications/org.kde.plasma.bigscreen.softwarecenter.desktop
-%{_datadir}/icons/hicolor/
 %{_metainfodir}/io.github.nasmcdermott.BigscreenSoftwareCenter.metainfo.xml
 
 %changelog
