@@ -39,6 +39,9 @@ done
 mkdir -p "$PAGES"
 STAGE=$(cd "$STAGE" && pwd)
 PAGES=$(cd "$PAGES" && pwd)
+if [[ -n "$GPG_HOMEDIR" ]]; then
+    export GNUPGHOME="$GPG_HOMEDIR"
+fi
 
 CFG="$STAGE/repo.json"
 [[ -f "$CFG" ]] || CFG=$(cd "$(dirname "$0")/.." && pwd)/repo.json
@@ -64,9 +67,13 @@ for tool in jq gpg sha256sum; do command -v "$tool" >/dev/null || die "$tool is 
 rpm_dir="$PAGES/rpm/$rpm_dist/x86_64"
 if compgen -G "$STAGE/rpm/*.rpm" >/dev/null; then
     note "Publishing RPMs"
-    for tool in createrepo_c; do command -v "$tool" >/dev/null || die "$tool is required for the RPM repo"; done
+    for tool in createrepo_c rpmsign; do command -v "$tool" >/dev/null || die "$tool is required for the RPM repo"; done
     mkdir -p "$rpm_dir"
     cp -f "$STAGE"/rpm/*.rpm "$rpm_dir/"
+    for package in "$rpm_dir"/*.rpm; do
+        note "  sign $(basename "$package")"
+        rpmsign --define "__gpg $(command -v gpg)" --define "_gpg_name $KEY" --addsign "$package"
+    done
     createrepo_c --update --checksum sha256 "$rpm_dir"
     ( cd "$rpm_dir/repodata" && gpg --yes --detach-sign --armor repomd.xml )
     gpg --yes --armor --export "$KEY" > "$PAGES/rpm/KEY.gpg"
