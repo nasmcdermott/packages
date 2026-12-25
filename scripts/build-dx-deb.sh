@@ -115,7 +115,7 @@ cd /work/bigscreen-ui
 export DEB_BUILD_OPTIONS="nocheck nodwz nostrip"
 dpkg-buildpackage -us -uc -b -j2 >/work/build-bsui.log 2>&1 &
 BSUI_PID=$!
-while kill -0 $BSUI_PID 2>/dev/null; do date '+heartbeat %H:%M:%S'; sleep 60; done
+while kill -0 $BSUI_PID 2>/dev/null; do date "+heartbeat %H:%M:%S"; sleep 60; done
 wait $BSUI_PID
 rc_bsui=$?
 echo "BSUI_RC=$rc_bsui"
@@ -125,7 +125,7 @@ cd /work/src
 dpkg -i /work/bigscreen-ui_*.deb >/dev/null
 dpkg-buildpackage -us -uc -b -j2 >/work/build.log 2>&1 &
 DX_PID=$!
-while kill -0 $DX_PID 2>/dev/null; do date '+heartbeat %H:%M:%S'; sleep 60; done
+while kill -0 $DX_PID 2>/dev/null; do date "+heartbeat %H:%M:%S"; sleep 60; done
 wait $DX_PID
 rc=$?
 echo "DX_RC=$rc"
