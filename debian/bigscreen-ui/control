@@ -1,0 +1,31 @@
+Source: bigscreen-ui
+Section: libs
+Priority: optional
+Maintainer: nasmcdermott <packages@nasmcdermott.invalid>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake (>= 3.30),
+ extra-cmake-modules,
+ g++,
+ pkgconf,
+ qt6-base-dev,
+ qt6-declarative-dev,
+ libkirigami-dev,
+ libkf6colorscheme-dev,
+ libkf6coreaddons-dev,
+ libkf6i18n-dev,
+ qml6-module-org-kde-kirigami,
+ qml6-module-org-kde-coreaddons
+Standards-Version: 4.7.0
+Homepage: https://invent.kde.org/libraries/bigscreen-ui
+Rules-Requires-Root: no
+
+Package: bigscreen-ui
+Architecture: amd64
+Depends: ${misc:Depends}, ${shlibs:Depends},
+ qml6-module-org-kde-kirigami,
+ qml6-module-org-kde-coreaddons
+Description: Bigscreen UI components for KDE Plasma Bigscreen
+ org.kde.bigscreen.ui QML module: TV/remote-first controls, media rails,
+ navigation and overlay components used by Plasma Bigscreen sessions and
+ applications. Built from KDE's bigscreen-ui library.

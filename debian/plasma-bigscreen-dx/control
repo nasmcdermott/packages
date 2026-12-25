@@ -1,0 +1,73 @@
+Source: plasma-bigscreen-dx
+Section: x11
+Priority: optional
+Maintainer: nasmcdermott <packages@nasmcdermott.invalid>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake,
+ extra-cmake-modules,
+ g++,
+ pkgconf,
+ qt6-base-dev,
+ qt6-declarative-dev,
+ qt6-multimedia-dev,
+ qt6-webengine-dev,
+ qt6-wayland-dev,
+ libkf6config-dev,
+ libkf6coreaddons-dev,
+ libkf6dbusaddons-dev,
+ libkf6dnssd-dev,
+ libkf6globalaccel-dev,
+ libkf6i18n-dev,
+ libkf6iconthemes-dev,
+ libkf6jobwidgets-dev,
+ libkf6kcmutils-dev,
+ libkirigami-dev,
+ libkf6kio-dev,
+ libkf6notifications-dev,
+ libkf6package-dev,
+ libkf6service-dev,
+ libkf6solid-dev,
+ libkf6svg-dev,
+ libkf6windowsystem-dev,
+ libkscreen-dev,
+ libplasma-dev,
+ libplasmaactivities-dev,
+ libplasmaactivitiesstats-dev,
+ plasma-workspace-dev,
+ qcoro-qt6-dev,
+ plasma-wayland-protocols,
+ libwayland-dev,
+ wayland-protocols,
+ libsdl3-dev,
+ libcec-dev,
+ qml6-module-org-kde-kdeconnect,
+ qml6-module-org-kde-prison
+Standards-Version: 4.7.0
+Homepage: https://github.com/nasmcdermott/plasma-bigscreen-dx
+Rules-Requires-Root: no
+
+Package: plasma-bigscreen-dx
+Architecture: amd64
+Depends: ${misc:Depends}, ${shlibs:Depends},
+ bigscreen-ui,
+ plasma-workspace,
+ kwin-wayland,
+ plasma-nano,
+ plasma-nm,
+ plasma-pa,
+ kdeconnect,
+ qml6-module-org-kde-kdeconnect,
+ qml6-module-org-kde-prison
+Recommends: libcec
+Conflicts: plasma-bigscreen, qml6-module-org-kde-bigscreen
+Replaces: plasma-bigscreen, qml6-module-org-kde-bigscreen
+Provides: plasma-bigscreen
+Description: Plasma Bigscreen DX — TV session fork with extended device support
+ A fork of KDE's Plasma Bigscreen session for HTPCs and TVs: remote-first
+ homescreen, kded start module, inputhandler (CEC + game controllers),
+ envmanager, settings application, UVC camera viewer and webapp viewer.
+ DX adds a watch-next feed consumer, parental PIN controls, a weather
+ widget, mouse control through arrows/gamepad and custom hero/logo/thumbnail
+ art. Installing it switches the system's graphical session to this fork;
+ it conflicts with (and replaces) the stock plasma-bigscreen session.

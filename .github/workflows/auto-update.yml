@@ -72,14 +72,19 @@ jobs:
           BUILT=$(cat nuvio-state.txt 2>/dev/null || echo "")
           SWC_LATEST=$(git ls-remote https://github.com/nasmcdermott/bigscreen-software-center.git refs/heads/master | awk '{print $1}')
           SWC_BUILT=$(cat swc-state.txt 2>/dev/null || echo "")
+          DX_LATEST=$(git ls-remote --tags https://github.com/nasmcdermott/plasma-bigscreen-dx.git 'refs/tags/v*' \
+            | awk '{print $2}' | sort -V | tail -1 | sed 's|refs/tags/||')
+          DX_BUILT=$(cat dx-state.txt 2>/dev/null || echo "")
           echo "nuvio latest=$LATEST built=$BUILT"
           echo "software-center latest=$SWC_LATEST built=$SWC_BUILT"
-          if [ "$LATEST" = "$BUILT" ] && [ "$SWC_LATEST" = "$SWC_BUILT" ] && [ "$FORCE" != "true" ]; then
+          echo "plasma-bigscreen-dx latest=$DX_LATEST built=$DX_BUILT"
+          if [ "$LATEST" = "$BUILT" ] && [ "$SWC_LATEST" = "$SWC_BUILT" ] && [ "$DX_LATEST" = "$DX_BUILT" ] && [ "$FORCE" != "true" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
             echo "tag=$LATEST" >> "$GITHUB_OUTPUT"
             echo "swc_commit=$SWC_LATEST" >> "$GITHUB_OUTPUT"
+            echo "dx_tag=$DX_LATEST" >> "$GITHUB_OUTPUT"
           fi
       - name: Fetch Nuvio artifacts
         if: steps.check.outputs.skip == 'false'
@@ -94,6 +99,11 @@ jobs:
         run: |
           set -euo pipefail
           scripts/build-swc-deb.sh --commit '${{ steps.check.outputs.swc_commit }}' --stage stage
+      - name: Build plasma-bigscreen-dx .deb
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          set -euo pipefail
+          scripts/build-dx-deb.sh --tag '${{ steps.check.outputs.dx_tag }}' --stage stage
       - name: Import signing key
         if: steps.check.outputs.skip == 'false'
         env:
@@ -114,6 +124,7 @@ jobs:
             --gpg-key "$GPG_KEY_ID" --gpg-homedir "$GNUPGHOME"
           echo "${{ steps.check.outputs.tag }}" > site/nuvio-release.txt
           echo "${{ steps.check.outputs.swc_commit }}" > site/swc-release.txt
+          echo "${{ steps.check.outputs.dx_tag }}" > site/dx-release.txt
       - name: Upload Pages artifact
         if: steps.check.outputs.skip == 'false'
         uses: actions/upload-pages-artifact@v3
@@ -129,7 +140,8 @@ jobs:
           set -euo pipefail
           echo "${{ steps.check.outputs.tag }}" > nuvio-state.txt
           echo "${{ steps.check.outputs.swc_commit }}" > swc-state.txt
-          git add nuvio-state.txt swc-state.txt
+          echo "${{ steps.check.outputs.dx_tag }}" > dx-state.txt
+          git add nuvio-state.txt swc-state.txt dx-state.txt
           git diff --cached --quiet || \
             git -c user.name=nasmcdermott -c user.email=nasmcdermott@users.noreply.github.com \
               commit -qm "auto: packages published"

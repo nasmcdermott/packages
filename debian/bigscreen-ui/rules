@@ -1,0 +1,19 @@
+#!/usr/bin/make -f
+export DEB_BUILD_OPTIONS = nocheck
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	cmake -B obj-$(DEB_HOST_GNU_TYPE) -S . \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DBUILD_TESTING=OFF \
+		-DBUILD_EXAMPLES=OFF \
+		-DCMAKE_INSTALL_PREFIX=/usr
+
+override_dh_auto_build:
+	cmake --build obj-$(DEB_HOST_GNU_TYPE) --parallel
+
+override_dh_auto_install:
+	DESTDIR=$(CURDIR)/debian/bigscreen-ui \
+		cmake --install obj-$(DEB_HOST_GNU_TYPE)
