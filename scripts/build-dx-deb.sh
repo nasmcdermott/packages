@@ -79,8 +79,12 @@ VERSION_DEB="${VERSION}-1"
 sed -i "1s/([^)]*)/(${VERSION_DEB})/" "$SRC/debian/changelog"
 
 note "Building plasma-bigscreen-dx $VERSION_DEB from tag $TAG (with bigscreen-ui $BSUI_VERSION)"
+# Cap container memory so a spike kills a compiler process inside the
+# container (build fails, logs survive) instead of the OOM killer reaping the
+# runner agent and taking the whole CI VM down.
 set +e
 "$ENGINE" run --rm \
+    --memory=15g --memory-swap=23g --cpus=3 \
     -v "$WORK:/work${MOUNT_SUFFIX}" \
     -w /work "$CONTAINER_IMAGE" bash -c '
 set -e
@@ -109,14 +113,20 @@ cd /work/bigscreen-ui
 # RAM and the OOM killer (rc=137) hits -j$(nproc) DX builds. dh_dwz/dh_strip
 # on the ~1000-file payload also spike memory; skip dwz.
 export DEB_BUILD_OPTIONS="nocheck nodwz nostrip"
-dpkg-buildpackage -us -uc -b -j2 >/work/build-bsui.log 2>&1
+dpkg-buildpackage -us -uc -b -j2 >/work/build-bsui.log 2>&1 &
+BSUI_PID=$!
+while kill -0 $BSUI_PID 2>/dev/null; do date '+heartbeat %H:%M:%S'; sleep 60; done
+wait $BSUI_PID
 rc_bsui=$?
 echo "BSUI_RC=$rc_bsui"
 [ "$rc_bsui" -eq 0 ] || { tail -40 /work/build-bsui.log; exit "$rc_bsui"; }
 
 cd /work/src
 dpkg -i /work/bigscreen-ui_*.deb >/dev/null
-dpkg-buildpackage -us -uc -b -j2 >/work/build.log 2>&1
+dpkg-buildpackage -us -uc -b -j2 >/work/build.log 2>&1 &
+DX_PID=$!
+while kill -0 $DX_PID 2>/dev/null; do date '+heartbeat %H:%M:%S'; sleep 60; done
+wait $DX_PID
 rc=$?
 echo "DX_RC=$rc"
 exit "$rc"
