@@ -108,7 +108,7 @@ cd /work/bigscreen-ui
 # -j2 + no doc/kirigami-heavy parallelism: GitHub hosted runners have 16 GB
 # RAM and the OOM killer (rc=137) hits -j$(nproc) DX builds. dh_dwz/dh_strip
 # on the ~1000-file payload also spike memory; skip dwz.
-export DEB_BUILD_OPTIONS="nocheck nodwz"
+export DEB_BUILD_OPTIONS="nocheck nodwz nostrip"
 dpkg-buildpackage -us -uc -b -j2 >/work/build-bsui.log 2>&1
 rc_bsui=$?
 echo "BSUI_RC=$rc_bsui"
@@ -124,6 +124,8 @@ exit "$rc"
 rc=$?
 set -e
 if [[ $rc -ne 0 ]]; then
+    mkdir -p "$STAGE/logs"
+    cp -f "$WORK"/build*.log "$STAGE/logs/" 2>/dev/null || true
     tail -100 "$WORK/build.log" 2>/dev/null || true
     die "dpkg-buildpackage failed (rc=$rc)"
 fi

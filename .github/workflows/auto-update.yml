@@ -94,6 +94,14 @@ jobs:
           set -euo pipefail
           scripts/fetch-nuvio.sh --tag '${{ steps.check.outputs.tag }}' --stage stage
           cp repo.json stage/
+      - name: Add swap (DX deb build OOM-kills 16 GB runners otherwise)
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 8G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
       - name: Build Bigscreen Discover .deb
         if: steps.check.outputs.skip == 'false'
         run: |
@@ -104,6 +112,13 @@ jobs:
         run: |
           set -euo pipefail
           scripts/build-dx-deb.sh --tag '${{ steps.check.outputs.dx_tag }}' --stage stage
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: stage/logs
+          if-no-files-found: ignore
       - name: Import signing key
         if: steps.check.outputs.skip == 'false'
         env:
