@@ -105,14 +105,18 @@ apt-get install -y -qq --no-install-recommends \
 
 # bigscreen-ui first: plasma-bigscreen-dx depends on it.
 cd /work/bigscreen-ui
-dpkg-buildpackage -us -uc -b -j"$(nproc)" >/work/build-bsui.log 2>&1
+# -j2 + no doc/kirigami-heavy parallelism: GitHub hosted runners have 16 GB
+# RAM and the OOM killer (rc=137) hits -j$(nproc) DX builds. dh_dwz/dh_strip
+# on the ~1000-file payload also spike memory; skip dwz.
+export DEB_BUILD_OPTIONS="nocheck nodwz"
+dpkg-buildpackage -us -uc -b -j2 >/work/build-bsui.log 2>&1
 rc_bsui=$?
 echo "BSUI_RC=$rc_bsui"
 [ "$rc_bsui" -eq 0 ] || { tail -40 /work/build-bsui.log; exit "$rc_bsui"; }
 
 cd /work/src
 dpkg -i /work/bigscreen-ui_*.deb >/dev/null
-dpkg-buildpackage -us -uc -b -j"$(nproc)" >/work/build.log 2>&1
+dpkg-buildpackage -us -uc -b -j2 >/work/build.log 2>&1
 rc=$?
 echo "DX_RC=$rc"
 exit "$rc"
