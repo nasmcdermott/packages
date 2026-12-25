@@ -25,6 +25,7 @@ BuildRequires:  kf6-rpm-macros
 BuildRequires:  qt6-qtbase-devel
 BuildRequires:  qt6-qtdeclarative-devel
 BuildRequires:  plasma-workspace-devel
+BuildRequires:  bigscreen-ui
 BuildRequires:  kf6-bluez-qt-devel
 BuildRequires:  kf6-kconfig-devel
 BuildRequires:  kf6-kcolorscheme-devel
@@ -57,6 +58,7 @@ BuildRequires:  kf6-prison
 # when CEC support is wanted in the RPM.
 
 Requires:       plasma-workspace
+Requires:       bigscreen-ui
 Requires:       plasma-bigscreen-libs
 Conflicts:      plasma-bigscreen < 6.0
 
