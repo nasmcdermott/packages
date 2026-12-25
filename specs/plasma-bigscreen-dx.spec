@@ -11,12 +11,12 @@
 #   * decide conflicts/provides vs Fedora's plasma-bigscreen package
 #   * confirm the lookandfeel/kpackage dirs land in the right /usr/share
 Name:           plasma-bigscreen-dx
-Version:        6.8.6
+Version:        6.8.7
 Release:        1%{?dist}
 Summary:        Plasma Bigscreen "dx" — TV session fork with extended device support
 License:        GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-or-later
 URL:            https://github.com/nasmcdermott/plasma-bigscreen-dx
-Source0:        %{url}/archive/refs/tags/v6.8.6/%{name}-6.8.6.tar.gz
+Source0:        %{url}/archive/refs/tags/v6.8.7/%{name}-6.8.7.tar.gz
 
 BuildRequires:  gcc-c++
 BuildRequires:  cmake
