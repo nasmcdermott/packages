@@ -66,9 +66,10 @@ automatically once added on the TV.
   downloads the rpm/deb/flatpak artifacts and verifies `SHA256SUMS` before
   anything is staged — nothing is rebuilt or re-signed here except the repo
   metadata.
-- **software center**: push tag `swc-vX.Y.Z` on `bigscreen-software-center`
-  (or run the workflow manually). The RPM job builds in a `fedora:45`
-  container; the deb job in `debian:trixie` with `mk-build-deps`.
+- **software center**: every publish builds the current `bigscreen-software-center`
+  `master` commit as a `.deb` in a `debian:trixie` container and adds it to
+  the signed APT repo. RPMs are built from tags by Fedora Copr through the
+  `apps` job.
 - The publish job assembles `site/` — RPM repodata, signed `InRelease`, the
   OSTree flatpak repo — signs everything with the repo key, and deploys to
   Pages.
