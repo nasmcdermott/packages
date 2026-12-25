@@ -100,17 +100,22 @@ if compgen -G "$STAGE/deb/*.deb" >/dev/null; then
         cd "$PAGES/apt"
         apt-ftparchive packages pool > "dists/$apt_suite/main/binary-$apt_arch/Packages"
         gzip -9n -k -f "dists/$apt_suite/main/binary-$apt_arch/Packages"
+        release_tmp=$(mktemp)
         {
             printf 'Origin: %s\nLabel: %s\nSuite: %s\nCodename: %s\nArchitectures: %s\nComponents: %s\nDate: %s\n' \
                 "$apt_origin" "$apt_origin" "$apt_suite" "$apt_codename" "$apt_arch" "$apt_component" "$(date -R)"
-            apt-ftparchive release \
-                -o "APT::FTPArchive::Release::Origin=$apt_origin" \
-                -o "APT::FTPArchive::Release::Suite=$apt_suite" \
-                -o "APT::FTPArchive::Release::Codename=$apt_codename" \
-                -o "APT::FTPArchive::Release::Architectures=$apt_arch" \
-                -o "APT::FTPArchive::Release::Components=$apt_component" \
-                dists | grep -A1000 '^MD5Sum:'
-        } > "dists/$apt_suite/Release"
+            (
+                cd "dists/$apt_suite"
+                apt-ftparchive release \
+                    -o "APT::FTPArchive::Release::Origin=$apt_origin" \
+                    -o "APT::FTPArchive::Release::Suite=$apt_suite" \
+                    -o "APT::FTPArchive::Release::Codename=$apt_codename" \
+                    -o "APT::FTPArchive::Release::Architectures=$apt_arch" \
+                    -o "APT::FTPArchive::Release::Components=$apt_component" \
+                    .
+            ) | grep -A1000 '^MD5Sum:'
+        } > "$release_tmp"
+        mv "$release_tmp" "dists/$apt_suite/Release"
         gpg --yes --batch --clearsign -o "dists/$apt_suite/InRelease" "dists/$apt_suite/Release"
         gpg --yes --batch --armor --detach-sign -o "dists/$apt_suite/Release.gpg" "dists/$apt_suite/Release"
         # Binary (dearmored) export — what signed-by=/usr/share/keyrings expects.

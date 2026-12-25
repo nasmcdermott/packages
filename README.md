@@ -32,7 +32,8 @@ dnf5 config-manager addrepo --from-repofile=https://nasmcdermott.github.io/packa
 # Debian/Ubuntu
 echo "deb [signed-by=/usr/share/keyrings/nasmcdermott.gpg] https://nasmcdermott.github.io/packages/apt stable main" \
   | sudo tee /etc/apt/sources.list.d/nasmcdermott.list
-# (fetch the key: curl -fsSL <key URL> | gpg --dearmor -o /usr/share/keyrings/nasmcdermott.gpg)
+# (fetch the key: sudo curl -fsSL https://nasmcdermott.github.io/packages/apt/KEY.gpg \
+#   -o /usr/share/keyrings/nasmcdermott.gpg)
 
 # Flatpak
 flatpak remote-add --if-not-exists nasmcdermott https://nasmcdermott.github.io/packages/flatpak/nasmcdermott.flatpakrepo
