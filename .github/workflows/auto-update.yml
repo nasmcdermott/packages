@@ -73,7 +73,7 @@ jobs:
           SWC_LATEST=$(git ls-remote https://github.com/nasmcdermott/bigscreen-software-center.git refs/heads/master | awk '{print $1}')
           SWC_BUILT=$(cat swc-state.txt 2>/dev/null || echo "")
           DX_LATEST=$(git ls-remote --tags https://github.com/nasmcdermott/plasma-bigscreen-dx.git 'refs/tags/v*' \
-            | awk '{print $2}' | sort -V | tail -1 | sed 's|refs/tags/||')
+            | awk '{print $2}' | grep -v '\^{}$' | sort -V | tail -1 | sed 's|refs/tags/||')
           DX_BUILT=$(cat dx-state.txt 2>/dev/null || echo "")
           echo "nuvio latest=$LATEST built=$BUILT"
           echo "software-center latest=$SWC_LATEST built=$SWC_BUILT"
