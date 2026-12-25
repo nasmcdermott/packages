@@ -7,7 +7,7 @@ everything.
 
 | App | RPM | deb | Flatpak | Source |
 |---|---|---|---|---|
-| Nuvio Desktop (HTPC) | aggregated | aggregated | aggregated | release artifacts of `NuvioHTPC-Linux` (already built + gate-verified there) |
+| Nuvio HTPC | aggregated | aggregated | aggregated | release artifacts of `NuvioHTPC-Linux` (already built + gate-verified there) |
 | bigscreen-software-center | built here | built here | built here | `bigscreen-software-center` tag |
 | plasma-bigscreen-dx | planned (skeleton spec) | not planned | no (it *is* the desktop session) | `plasma-bigscreen-dx` tag |
 
