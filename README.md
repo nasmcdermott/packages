@@ -9,7 +9,7 @@ everything.
 |---|---|---|---|---|
 | Nuvio HTPC | aggregated | aggregated | aggregated | release artifacts of `NuvioHTPC-Linux` (already built + gate-verified there) |
 | bigscreen-software-center | built here | built here | built here | `bigscreen-software-center` tag |
-| plasma-bigscreen-dx | planned (skeleton spec) | built here | no (it *is* the desktop session) | `plasma-bigscreen-dx` tag |
+| plasma-bigscreen-dx | planned (skeleton spec) | built locally, committed under `deb/` | no (it *is* the desktop session) | `plasma-bigscreen-dx` tag |
 | bigscreen-ui | via dx (bundled) | built here | no (session library) | KDE `bigscreen-ui` master (KIRIGAMI/QML library DX depends on; not in Debian) |
 
 ## Layout
@@ -19,7 +19,8 @@ specs/        RPM spec files
 debian/       debian/ trees for the APT build
 flatpak/      Flatpak manifests
 metainfo/     AppStream metainfo installed by the packages
-scripts/      fetch-nuvio.sh, publish.sh
+scripts/      fetch-nuvio.sh, build-swc-deb.sh, build-dx-deb.sh, publish.sh
+deb/          prebuilt plasma-bigscreen-dx + bigscreen-ui .debs (SHA256SUMS)
 .github/      release workflow (build → publish → Pages deploy)
 repo.json     site-wide URLs/names (single source of truth)
 ```
@@ -72,14 +73,29 @@ automatically once added on the TV.
   `master` commit as a `.deb` in a `debian:trixie` container and adds it to
   the signed APT repo. RPMs are built from tags by Fedora Copr through the
   `apps` job.
-- **plasma-bigscreen-dx**: every publish builds the latest `plasma-bigscreen-dx`
-  tag (`v*`) as a `.deb` in a Debian `sid` container — DX needs Qt ≥ 6.11 and
-  Plasma ≥ 6.7, which trixie cannot provide — plus KDE's `bigscreen-ui` QML
-  library (not packaged by Debian), and adds both to the same signed APT repo.
-  The deb conflicts with / replaces Debian's own `plasma-bigscreen` and
-  `qml6-module-org-kde-bigscreen` packages (sid ships both).
-  `scripts/build-dx-deb.sh` relaxes `PROJECT_DEP_VERSION` to sid's Plasma and
-  resolves QtWebEngine unversioned (Debian versions it by Chromium base).
+- **site root**: `publish.sh` writes an `index.html` (and `apt/index.html`) so
+  the Pages root and `/apt/` are browseable instead of 404ing — GitHub Pages
+  has no directory listings.
+- **plasma-bigscreen-dx**: the debs are built **locally** from a tag, not in
+  CI — the Debian `sid` build needs Qt ≥ 6.11 / Plasma ≥ 6.7 (trixie can't
+  provide those) and GitHub runners kept dying ~45 min into the container
+  build. To ship a release:
+
+  ```bash
+  scripts/build-dx-deb.sh --tag vX.Y.Z --stage /tmp/dx-stage
+  cp /tmp/dx-stage/deb/*.deb deb/
+  (cd deb && sha256sum *.deb > SHA256SUMS)
+  git add deb && git commit -m "dx: vX.Y.Z debs" && git push
+  ```
+
+  The script builds DX plus KDE's `bigscreen-ui` QML library (not packaged by
+  Debian), relaxes `PROJECT_DEP_VERSION` to sid's Plasma and resolves
+  QtWebEngine unversioned (Debian versions it by Chromium base). The DX deb
+  conflicts with / replaces Debian's own `plasma-bigscreen` and
+  `qml6-module-org-kde-bigscreen` packages (sid ships both). CI verifies
+  `deb/SHA256SUMS` and stages the committed debs for `publish.sh`; a new DX
+  tag without a matching committed deb is skipped (with a warning) instead of
+  shipping the previous release's deb under the new version.
 - The publish job assembles `site/` — RPM repodata, signed `InRelease`, the
   OSTree flatpak repo — signs everything with the repo key, and deploys to
   Pages.

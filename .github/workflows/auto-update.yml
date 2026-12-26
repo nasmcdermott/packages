@@ -74,17 +74,30 @@ jobs:
           SWC_BUILT=$(cat swc-state.txt 2>/dev/null || echo "")
           DX_LATEST=$(git ls-remote --tags https://github.com/nasmcdermott/plasma-bigscreen-dx.git 'refs/tags/v*' \
             | awk '{print $2}' | grep -v '\^{}$' | sort -V | tail -1 | sed 's|refs/tags/||')
+          # DX debs are built locally (scripts/build-dx-deb.sh) and committed
+          # under deb/. Only a tag that has a matching committed deb can be
+          # published — otherwise a fresh upstream tag would ship the previous
+          # release's deb while recording the new tag as built.
+          DX_DEB_TAG=$(ls deb/plasma-bigscreen-dx_*_amd64.deb 2>/dev/null \
+            | sed -n 's|.*/plasma-bigscreen-dx_\(.*\)-1_amd64\.deb$|\1|p' | sort -V | tail -1)
+          DX_DEB_TAG="v${DX_DEB_TAG}"
           DX_BUILT=$(cat dx-state.txt 2>/dev/null || echo "")
+          if [ -n "$DX_LATEST" ] && [ "$DX_LATEST" != "$DX_DEB_TAG" ]; then
+            echo "::warning::plasma-bigscreen-dx $DX_LATEST has no committed deb (newest is ${DX_DEB_TAG:-none}); build it locally with scripts/build-dx-deb.sh and commit deb/ to ship it"
+            DX_TARGET="$DX_DEB_TAG"
+          else
+            DX_TARGET="$DX_LATEST"
+          fi
           echo "nuvio latest=$LATEST built=$BUILT"
           echo "software-center latest=$SWC_LATEST built=$SWC_BUILT"
-          echo "plasma-bigscreen-dx latest=$DX_LATEST built=$DX_BUILT"
-          if [ "$LATEST" = "$BUILT" ] && [ "$SWC_LATEST" = "$SWC_BUILT" ] && [ "$DX_LATEST" = "$DX_BUILT" ] && [ "$FORCE" != "true" ]; then
+          echo "plasma-bigscreen-dx latest=$DX_LATEST deb=$DX_DEB_TAG built=$DX_BUILT target=$DX_TARGET"
+          if [ "$LATEST" = "$BUILT" ] && [ "$SWC_LATEST" = "$SWC_BUILT" ] && [ "$DX_TARGET" = "$DX_BUILT" ] && [ "$FORCE" != "true" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
             echo "tag=$LATEST" >> "$GITHUB_OUTPUT"
             echo "swc_commit=$SWC_LATEST" >> "$GITHUB_OUTPUT"
-            echo "dx_tag=$DX_LATEST" >> "$GITHUB_OUTPUT"
+            echo "dx_tag=$DX_TARGET" >> "$GITHUB_OUTPUT"
           fi
       - name: Fetch Nuvio artifacts
         if: steps.check.outputs.skip == 'false'
@@ -108,6 +121,10 @@ jobs:
           # the sid build) and committed under deb/. Verify against the
           # recorded checksums, then stage for publish.sh.
           (cd deb && sha256sum -c SHA256SUMS)
+          # The staged DX deb must be the release we're recording as built.
+          dx_ver="${{ steps.check.outputs.dx_tag }}"; dx_ver="${dx_ver#v}"
+          test -f "deb/plasma-bigscreen-dx_${dx_ver}-1_amd64.deb" \
+            || { echo "::error::deb/plasma-bigscreen-dx_${dx_ver}-1_amd64.deb missing; build locally with scripts/build-dx-deb.sh and commit deb/"; exit 1; }
           mkdir -p stage/deb
           cp -f deb/*.deb stage/deb/
       - name: Import signing key

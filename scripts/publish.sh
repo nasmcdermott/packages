@@ -151,6 +151,70 @@ else
     note "No flatpak bundles staged and no existing repo; skipping Flatpak repo"
 fi
 
+# ---------------------------------------------------------------- Landing page
+# GitHub Pages has no directory listing; without index.html the site root
+# (and /apt/, which the READMEs link to) 404. Write a small static page that
+# points at the three repo configs and the package pools.
+note "Writing landing page"
+{
+    cat <<EOF
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nasmcdermott packages</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 3rem auto;
+         padding: 0 1rem; line-height: 1.5; }
+  code, pre { background: #f4f4f4; }
+  pre { padding: 0.75rem; overflow-x: auto; }
+  h2 { margin-top: 2rem; }
+</style>
+</head>
+<body>
+<h1>nasmcdermott packages</h1>
+<p>Signed Fedora (RPM), Debian (APT) and Flatpak repositories for
+nasmcdermott's apps. Source:
+<a href="https://github.com/nasmcdermott/packages">github.com/nasmcdermott/packages</a>.</p>
+
+<h2>Fedora (RPM)</h2>
+<pre>sudo dnf config-manager addrepo --from-repofile=$site_url/rpm/nasmcdermott.repo</pre>
+
+<h2>Debian / Ubuntu (APT)</h2>
+<pre>sudo curl -fsSL $site_url/apt/KEY.gpg \\
+  -o /usr/share/keyrings/nasmcdermott.gpg
+echo "deb [signed-by=/usr/share/keyrings/nasmcdermott.gpg] $site_url/apt $apt_suite $apt_component" \\
+  | sudo tee /etc/apt/sources.list.d/nasmcdermott.list >/dev/null
+sudo apt update</pre>
+<p><a href="$site_url/apt/">$site_url/apt/</a> ·
+   <a href="$site_url/apt/dists/$apt_suite/InRelease">InRelease</a> ·
+   <a href="$site_url/apt/pool/main/">package pool</a></p>
+
+<h2>Flatpak</h2>
+<pre>flatpak remote-add --if-not-exists nasmcdermott $site_url/flatpak/$fp_repo_file</pre>
+
+<p><a href="$site_url/SHA256SUMS">SHA256SUMS</a></p>
+</body>
+</html>
+EOF
+} > "$PAGES/index.html"
+# /apt/ is linked from the READMEs; give it an index too (no listing needed).
+mkdir -p "$PAGES/apt"
+cat > "$PAGES/apt/index.html" <<EOF
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>nasmcdermott APT repository</title></head>
+<body>
+<h1>nasmcdermott APT repository</h1>
+<pre>deb [signed-by=/usr/share/keyrings/nasmcdermott.gpg] $site_url/apt $apt_suite $apt_component</pre>
+<p>Key: <a href="$site_url/apt/KEY.gpg">KEY.gpg</a> ·
+   Index: <a href="$site_url/apt/dists/$apt_suite/main/binary-$apt_arch/Packages">Packages</a> ·
+   <a href="$site_url/apt/pool/main/">pool</a> ·
+   <a href="$site_url/">all repos</a></p>
+</body></html>
+EOF
+
 # ---------------------------------------------------------------- Checksums
 note "Writing SHA256SUMS"
 (
