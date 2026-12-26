@@ -107,7 +107,7 @@ jobs:
           # Qt 6.11/Plasma 6.7 toolchains; CI runners kept dying ~45 min into
           # the sid build) and committed under deb/. Verify against the
           # recorded checksums, then stage for publish.sh.
-          sha256sum -c deb/SHA256SUMS
+          (cd deb && sha256sum -c SHA256SUMS)
           mkdir -p stage/deb
           cp -f deb/*.deb stage/deb/
       - name: Import signing key
