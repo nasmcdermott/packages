@@ -94,31 +94,22 @@ jobs:
           set -euo pipefail
           scripts/fetch-nuvio.sh --tag '${{ steps.check.outputs.tag }}' --stage stage
           cp repo.json stage/
-      - name: Add swap (DX deb build OOM-kills 16 GB runners otherwise)
-        if: steps.check.outputs.skip == 'false'
-        run: |
-          sudo swapoff -a || true
-          sudo fallocate -l 8G /swapfile
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
       - name: Build Bigscreen Discover .deb
         if: steps.check.outputs.skip == 'false'
         run: |
           set -euo pipefail
           scripts/build-swc-deb.sh --commit '${{ steps.check.outputs.swc_commit }}' --stage stage
-      - name: Build plasma-bigscreen-dx .deb
+      - name: Stage prebuilt plasma-bigscreen-dx .debs
         if: steps.check.outputs.skip == 'false'
         run: |
           set -euo pipefail
-          scripts/build-dx-deb.sh --tag '${{ steps.check.outputs.dx_tag }}' --stage stage
-      - name: Upload build logs on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-logs
-          path: stage/logs
-          if-no-files-found: ignore
+          # DX debs are built locally from tags (scripts/build-dx-deb.sh needs
+          # Qt 6.11/Plasma 6.7 toolchains; CI runners kept dying ~45 min into
+          # the sid build) and committed under deb/. Verify against the
+          # recorded checksums, then stage for publish.sh.
+          sha256sum -c deb/SHA256SUMS
+          mkdir -p stage/deb
+          cp -f deb/*.deb stage/deb/
       - name: Import signing key
         if: steps.check.outputs.skip == 'false'
         env:
